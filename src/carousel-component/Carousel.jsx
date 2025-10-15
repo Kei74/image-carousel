@@ -1,7 +1,6 @@
-"use client"; // This is a client component
+"use client";
 
 import React, { useEffect, useState } from 'react';
-// import styles from '../styles/Carousel.module.css'; // Create CSS module for styles
 
 const Carousel = ({ autoScroll }) => {
     const images = [
@@ -17,21 +16,21 @@ const Carousel = ({ autoScroll }) => {
     const [isSliding, setIsSliding] = useState(false);
 
     const updateImages = () => {
-        setIsSliding(false);
+        // Increment/Decrement the images in each position
         const newIndex = currentIndex + direction + images.length;
         setCurrentIndex( newIndex % images.length);
         setPrevIndex((newIndex - 1) % images.length);
         setNextIndex((newIndex + 1) % images.length);
+
+        // Stop slide and reset position to middle image, the one just scrolled to.
+        setIsSliding(false);
         setDirection(0);
-        console.log(`New: ${prevIndex}, ${currentIndex}, ${nextIndex}`);
     }
 
     const moveSlide = (moveDirection) => {
-        console.log(`Moving ${moveDirection}`);
-
+        // Start the slide by setting move direction
         setDirection(moveDirection);
         setIsSliding(true);
-        //setTimeout(() => updateImages(moveDirection), 500);
     };
 
     return (
