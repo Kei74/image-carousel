@@ -16,30 +16,37 @@ const Carousel = ({ autoScroll }) => {
     const [direction, setDirection] = useState(0);
     const [isSliding, setIsSliding] = useState(false);
 
-    const updateImages = (moveDirection) => {
-        setCurrentIndex(currentIndex + moveDirection);
-        setPrevIndex(prevIndex + moveDirection);
-        setNextIndex(nextIndex + moveDirection);
+    const updateImages = () => {
+        setIsSliding(false);
+        const newIndex = currentIndex + direction + images.length;
+        setCurrentIndex( newIndex % images.length);
+        setPrevIndex((newIndex - 1) % images.length);
+        setNextIndex((newIndex + 1) % images.length);
         setDirection(0);
+        console.log(`New: ${prevIndex}, ${currentIndex}, ${nextIndex}`);
     }
 
     const moveSlide = (moveDirection) => {
+        console.log(`Moving ${moveDirection}`);
+
         setDirection(moveDirection);
-        setTimeout(() => updateImages(moveDirection), 500);
+        setIsSliding(true);
+        //setTimeout(() => updateImages(moveDirection), 500);
     };
 
     return (
         <div className='relative overflow-hidden max-w-3xl mx-auto'>
             <div
-                className='flex transition-transform duration-500 w-full ease-in-out'
+                className={`flex transition-transform ${isSliding ? "duration-500" : "duration-0"} w-full ease-in-out`}
                 style={{
-                    transform: `translateX(-${(direction+1) * 100}%)`,
+                    transform: `translateX(-${isSliding ? ((direction + 1) * 100) : 100}%)`,
                 }}
+                onTransitionEnd={() => isSliding ? updateImages() : null}
             >
-                {[prevIndex, currentIndex, nextIndex].map((imageIndex) => (
+                {[prevIndex, currentIndex, nextIndex].map((imageIndex, index) => (
                     <img
-                        key={imageIndex}
-                        src={images[imageIndex%images.length]}
+                        key={index}
+                        src={images[imageIndex]}
                         alt={`Slide ${currentIndex + 1}`}
                         className='w-full object-cover'
                     />
