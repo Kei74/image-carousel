@@ -18,7 +18,7 @@ const Carousel = ({ autoScroll }) => {
     const updateImages = () => {
         // Increment/Decrement the images in each position
         const newIndex = currentIndex + direction + images.length;
-        setCurrentIndex( newIndex % images.length);
+        setCurrentIndex(newIndex % images.length);
         setPrevIndex((newIndex - 1) % images.length);
         setNextIndex((newIndex + 1) % images.length);
 
@@ -29,9 +29,29 @@ const Carousel = ({ autoScroll }) => {
 
     const moveSlide = (moveDirection) => {
         // Start the slide by setting move direction
-        setDirection(moveDirection);
-        setIsSliding(true);
+        if (isSliding == false) {
+            setDirection(moveDirection);
+            setIsSliding(true);
+        }
     };
+
+    const scrollInterval = 3000;
+
+    // useEffect for autoscroll
+    useEffect(() => {
+        let intervalId;
+
+        if (autoScroll) {
+            intervalId = setInterval(() => {moveSlide(1);}, scrollInterval);
+        }
+
+        return () => {
+            if (intervalId) {
+                clearInterval(intervalId);
+            }
+        };
+    }, [autoScroll, currentIndex]); // Reset interval after each scroll
+
 
     return (
         <div className='relative overflow-hidden max-w-3xl mx-auto'>
