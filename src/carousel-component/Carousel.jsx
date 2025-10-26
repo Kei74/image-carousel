@@ -2,47 +2,72 @@
 
 import React, { useEffect, useState } from 'react';
 
-const Carousel = ({ autoScroll }) => {
-    const images = [
-        '/images/image1.png',
-        '/images/image2.png',
-        '/images/image3.png',
-    ];
+const Carousel = ({ autoScroll, images }) => {
+
+    const autoScrollInterval = 3000;
 
     const [currentIndex, setCurrentIndex] = useState(0);
     const [prevIndex, setPrevIndex] = useState(images.length - 1);
     const [nextIndex, setNextIndex] = useState(1);
+
     const [direction, setDirection] = useState(0);
+
     const [isSliding, setIsSliding] = useState(false);
 
-    const updateImages = () => {
-        // Increment/Decrement the images in each position
+    const [slideBuffer, setSlideBuffer] = useState(null);
+
+
+    const swapImages = () => {
+        // Swap the images for prev, curr and next slot with the next set of images, as per direction
         const newIndex = currentIndex + direction + images.length;
         setCurrentIndex(newIndex % images.length);
         setPrevIndex((newIndex - 1) % images.length);
         setNextIndex((newIndex + 1) % images.length);
+    };
+
+    const stopSlide = () => {
+        if (!isSliding)
+            return;
+
+        swapImages();
 
         // Stop slide and reset position to middle image, the one just scrolled to.
         setIsSliding(false);
+        const currentDirection = direction;
         setDirection(0);
-    }
 
-    const moveSlide = (moveDirection) => {
+        // If there's a buffered direction, start that next
+        if (slideBuffer !== null) {
+            const bufferedSlideDirection = slideBuffer;
+            setSlideBuffer(null); // Clear the buffer
+            startSlide(bufferedSlideDirection);
+        }
+    };
+
+    const startSlide = (moveDirection) => {
         // Start the slide by setting move direction
         if (isSliding == false) {
             setDirection(moveDirection);
             setIsSliding(true);
+            return;
         }
-    };
 
-    const scrollInterval = 3000;
+        // If scroll direction opposite to current scroll, stop scrolling
+        if (moveDirection + direction == 0) {
+            setDirection(0);
+            return;
+        }
+
+        // If scroll direction is same as current scroll
+        setSlideBuffer(moveDirection);
+    };
 
     // useEffect for autoscroll
     useEffect(() => {
         let intervalId;
 
         if (autoScroll) {
-            intervalId = setInterval(() => {moveSlide(1);}, scrollInterval);
+            intervalId = setInterval(() => { startSlide(1); }, autoScrollInterval);
         }
 
         return () => {
@@ -50,7 +75,7 @@ const Carousel = ({ autoScroll }) => {
                 clearInterval(intervalId);
             }
         };
-    }, [autoScroll, currentIndex]); // Reset interval after each scroll
+    }, [autoScroll, direction]); // Reset interval after each scroll
 
 
     return (
@@ -60,7 +85,7 @@ const Carousel = ({ autoScroll }) => {
                 style={{
                     transform: `translateX(-${isSliding ? ((direction + 1) * 100) : 100}%)`,
                 }}
-                onTransitionEnd={() => isSliding ? updateImages() : null}
+                onTransitionEnd={() => isSliding ? stopSlide() : null}
             >
                 {[prevIndex, currentIndex, nextIndex].map((imageIndex, index) => (
                     <img
@@ -71,9 +96,21 @@ const Carousel = ({ autoScroll }) => {
                     />
                 ))}
             </div>
-            <div>
-                <button onClick={() => moveSlide(-1)}>Previous</button>
-                <button onClick={() => moveSlide(1)}>Next</button>
+            <div className='mt-2'>
+                <button
+                    onClick={() => startSlide(-1)}
+                    className="mr-2 bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg
+                        transition duration-200 ease-in-out transform hover:bg-blue-600"
+                >
+                    Previous
+                </button>
+                <button
+                    onClick={() => startSlide(1)}
+                    className="bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg
+                        transition duration-200 ease-in-out transform hover:bg-blue-600"
+                >
+                    Next
+                </button>
             </div>
         </div>
     );
