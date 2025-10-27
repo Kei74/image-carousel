@@ -1,6 +1,6 @@
 # Image Carousel
 
-Simple blog site built with **React** and **Tailwind** for practice purposes. The component is present in the `/src/carousel-component` directory, and is showcased using a basic Nextjs homepage.
+Simple image carousel built with **React** and **Tailwind** for practice purposes. The component is present in the `/src/carousel-component` directory, and is showcased using a basic Nextjs homepage.
 
 ## Features
 
